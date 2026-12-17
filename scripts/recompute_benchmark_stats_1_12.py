@@ -53,6 +53,36 @@ TABLE_FOOTNOTE_V1_0_1 = (
     "on the same trial. Percentage deltas average within-trial differences relative to unaligned trace–retrace RMS. "
     "Dashes indicate image scores with no multi-scan wear output; language-model rows report validation results only."
 )
+IMAGE_ORDER_V1_0_2 = (
+    (A6, "SiQual-Phys"),
+    ("naive_fb_rms", "Unaligned trace–retrace RMS"),
+    ("wavelet_icc", "Haar wavelet correlation"),
+    ("psd_high_freq_slope", "High-frequency PSD slope"),
+    ("laplacian_sharpness", "Laplacian sharpness"),
+    ("raw_sq", "Raw roughness (Sq)"),
+)
+TABLE1_COLUMNS_V1_0_2 = (
+    "Method", "Noise (med. ρ)", "Blunting (med. ρ)", "Echo AUROC",
+    "Mean NRMSE ↓", "Paired Δ vs. RMS", "Divergent",
+)
+TABLE1_FOOTNOTE_V1_0_2 = (
+    "Noise and blunting columns report passes (Spearman ρ <= -0.90) on 16 held-out scans (8 Clara, 8 Diana) with median ρ; "
+    "echo AUROC pools 256 pairs. Closed-loop mean NRMSE, mean within-trial paired Δ vs. unaligned trace–retrace RMS "
+    "(+0.03% group ratio for SiQual-Phys), and divergent runs summarize 50 unseen simulated fixed-tip loops (8–45 nm, 12/50 double)."
+)
+TABLE2A_COLUMNS_V1_0_2 = ("Wear verifier", "Real LOPO Brier ↓", "Sim. Brier ↓", "AUROC (real / sim.)")
+TABLE2B_COLUMNS_V1_0_2 = ("Verifier / fold", "Pure noise < 0.25 (max P)", "Empty in [0.45, 0.55] (range)")
+TABLE2C_COLUMNS_V1_0_2 = ("Held-out wear verifier", "Clara+Diana Brier ↓ (n = 96)", "Sim. Brier ↓ (n = 300)", "AUROC (real / sim.)")
+TABLE2D_COLUMNS_V1_0_2 = ("Diagnostic metric", "Real validation (n = 144)", "Simulated validation (n = 300)")
+TABLE2_FOOTNOTE_V1_0_2 = (
+    "Paired 10→40 nm vs. 10 nm histories (k = 2–4, 30 pm jitter) are strongly separable, so ~10⁻¹⁷–10⁻¹⁹ Brier sits at the "
+    "numerical floor (not a practical ranking); boosted trees missed 2/24 Albert positives (48 prefixes, k = 2; 0.0139 pooled validation real Brier). "
+    "SiQual-Jev LoRA hit ECE 5.75×10⁻¹⁰ (real) / 7.46×10⁻¹⁰ (sim.) and 0/144 real / 1/300 simulated order flips. "
+    "Controls use raw order-averaged probabilities with unseen `[missing]` markers; folds share controls and are not pooled. "
+    "Deployment failure (0/6) excluded both language verifiers from held-out probes and skipped the multimodal variant. "
+    "Held-out wear (96 real / 300 sim., non-language models): SiQual-Phys 1.86×10⁻¹⁴ / 3.09×10⁻¹⁷, boosted trees "
+    "2.47×10⁻⁹ / 2.97×10⁻¹⁸, logistic 1.71×10⁻¹⁷ / 1.12×10⁻¹⁶ (all 1.000 AUROC)."
+)
 NOISE = ("native", "n50", "n100", "n150", "n200", "n250", "n300")
 TIP = ("native", "r10", "r20", "r30", "r40")
 STEPS = {*NOISE, *TIP, "echo", "lag", "scar"}
@@ -938,6 +968,109 @@ def finding_digits(findings, result, dev, *, legacy):
         check(re.findall(r"(?<!\d)[+-]?\d+(?:\.\d+)?", text), digits, f"key_findings[{i}]")
 
 
+def _fmt_brier(value: float) -> str:
+    if value >= 0.1:
+        return f"{value:.3f}"
+    if value >= 1.e-3:
+        return f"{value:.4f}"
+    return f"{value:.2e}"
+
+
+def public_tables_v1_0_2(result, dev_supplement):
+    """Build all five zero-filler v1.0.2 tables directly from scalar archives."""
+    _cells, summaries, _ctrls = verify_supplement(dev_supplement)
+    arms = result["arms"]
+    loop_arms = result["closed_loop"]["arms"]
+    image_feedback = {}
+    for key, label in IMAGE_ORDER_V1_0_2:
+        a = arms[key]
+        t = loop_arms[key]
+        image_feedback[label] = [
+            f"{a['noise_pass']}/16 ({a['noise_spearman_median']:+.3f})",
+            f"{a['tip_pass']}/16 ({a['tip_blunting_spearman_median']:+.3f})",
+            f"{a['double_tip_auroc']:.3f}",
+            f"{t['mean_nrmse']:.4f}",
+            f"{t['paired_mean_percent']:+.2f}%",
+            str(t["blowups"]),
+        ]
+
+    m_r9 = summaries[A9]["dev_real"]["pooled"]["matched"]
+    m_t9 = summaries[A9]["dev_twin"]["pooled"]["matched"]
+    m_r8 = summaries[A8]["dev_real"]["pooled"]["matched"]
+    m_t8 = summaries[A8]["dev_twin"]["pooled"]["matched"]
+
+    def _wear_row(dr, dt):
+        return [_fmt_brier(dr["brier"]), _fmt_brier(dt["brier"]), f"{dr['auroc']:.3f} / {dt['auroc']:.3f}"]
+
+    wear_validation = {
+        "SiQual-Phys": _wear_row(m_r9[A6], m_t9[A6]),
+        "Gradient-boosted trees": _wear_row(m_r9[A7], m_t9[A7]),
+        "Logistic companion": _wear_row(m_r9[LR], m_t9[LR]),
+        "SiQual-Jev (zero-shot cascade)": _wear_row(m_r8["cascade"], m_t8["cascade"]),
+        "SiQual-Jev (LoRA cascade)": _wear_row(m_r9["cascade"], m_t9["cascade"]),
+    }
+
+    def _ctrl_row(cdict):
+        n_ok = sum(x < .25 for x in cdict["noise"])
+        s_ok = sum(.45 <= x <= .55 for x in cdict["stripped"])
+        return [
+            f"{n_ok}/50 ({max(cdict['noise']):.3f})",
+            f"{s_ok}/6 ({min(cdict['stripped']):.3f}–{max(cdict['stripped']):.3f})",
+        ]
+
+    jev_controls = {
+        "Zero-shot": _ctrl_row(dev_supplement["controls"][A8]["deployment"]),
+        "LoRA, Albert held out": _ctrl_row(dev_supplement["controls"][A9]["Albert"]),
+        "LoRA, Bob held out": _ctrl_row(dev_supplement["controls"][A9]["Bob"]),
+        "LoRA, deployment": _ctrl_row(dev_supplement["controls"][A9]["deployment"]),
+    }
+
+    tr_r = result["trajectories"][REAL]["pooled"]
+    tr_t = result["trajectories"][TWIN]["pooled"]
+    wear_protected = {
+        "SiQual-Phys": _wear_row(tr_r[A6]["calibrated"], tr_t[A6]["calibrated"]),
+        "Gradient-boosted trees": _wear_row(tr_r[A7]["calibrated"], tr_t[A7]["calibrated"]),
+        "Logistic companion": _wear_row(tr_r[LR]["calibrated"], tr_t[LR]["calibrated"]),
+    }
+
+    p_r = summaries[A9]["dev_real"]["pooled"]
+    p_t = summaries[A9]["dev_twin"]["pooled"]
+    alb = summaries[A9]["dev_real"]["by_probe"]["Albert"]["matched"]["cascade"]
+    bob = summaries[A9]["dev_real"]["by_probe"]["Bob"]["matched"]["cascade"]
+    eq_r = summaries[A9]["dev_real"]["equal_probe"]["cascade"]
+    dep = dev_supplement["controls"][A9]["deployment"]
+    dep_n = f"{sum(x < .25 for x in dep['noise'])}/50 (max {max(dep['noise']):.3f})"
+    dep_e = f"{sum(.45 <= x <= .55 for x in dep['stripped'])}/6 ({min(dep['stripped']):.3f}–{max(dep['stripped']):.3f}; excluded)"
+    jev_diagnostics = {
+        "Clear physics-gated prefixes (SiQual-Phys)": [
+            f"{p_r['clear_phys']['n']}/{p_r['n']} (Brier {p_r['clear_phys']['brier']:.2e})",
+            f"{p_t['clear_phys']['n']}/{p_t['n']} (none gated)",
+        ],
+        "Ambiguous prefixes routed to SiQual-Jev": [
+            f"{p_r['ambiguous_n']}/{p_r['n']} (Brier {p_r['ambiguous_verifier']['brier']:.2e})",
+            f"{p_t['ambiguous_n']}/{p_t['n']} (Brier {p_t['ambiguous_verifier']['brier']:.2e})",
+        ],
+        "Pooled calibrated cascade Brier": [_fmt_brier(m_r9["cascade"]["brier"]), _fmt_brier(m_t9["cascade"]["brier"])],
+        "Standalone uncalibrated SiQual-Jev Brier": [_fmt_brier(m_r9["raw"]["brier"]), _fmt_brier(m_t9["raw"]["brier"])],
+        "Albert LOPO fold Brier (n = 48)": [_fmt_brier(alb["brier"]), "–"],
+        "Bob LOPO fold Brier (n = 96)": [_fmt_brier(bob["brier"]), "–"],
+        "Equal-probe average Brier": [_fmt_brier(eq_r["brier"]), "– (single cohort)"],
+        "Expected calibration error (ECE)": [f"{m_r9['cascade']['ece']:.2e}", f"{m_t9['cascade']['ece']:.2e}"],
+        "Option-order prediction flips": [f"{p_r['flips']}/{p_r['n']}", f"{p_t['flips']}/{p_t['n']}"],
+        "Max option-swap symmetry error": [f"{p_r['max_symmetry_error']:.2e}", f"{p_t['max_symmetry_error']:.2e}"],
+        "Pure-noise control < 0.25 (shared deployment)": [dep_n, "Shared control"],
+        "Empty-prompt control [0.45, 0.55] (shared deployment)": [dep_e, "Shared control"],
+    }
+
+    return dict(
+        image_feedback=dict(columns=list(TABLE1_COLUMNS_V1_0_2), rows=image_feedback, footnote=TABLE1_FOOTNOTE_V1_0_2),
+        wear_validation=dict(columns=list(TABLE2A_COLUMNS_V1_0_2), rows=wear_validation),
+        jev_controls=dict(columns=list(TABLE2B_COLUMNS_V1_0_2), rows=jev_controls, footnote=TABLE2_FOOTNOTE_V1_0_2),
+        wear_protected=dict(columns=list(TABLE2C_COLUMNS_V1_0_2), rows=wear_protected),
+        jev_diagnostics=dict(columns=list(TABLE2D_COLUMNS_V1_0_2), rows=jev_diagnostics),
+    )
+
+
 def public_table(arms, *, version="1.0.0"):
     if version == "1.0.1":
         table = {}
@@ -1013,29 +1146,36 @@ def check_public(per_case, summary, supplement=None):
     result = decision(protected(cases, cells), gates)
     require(len(result["promotion_gates"]) == 12, "promotion gate denominator")
     release_tag = summary.get("release_tag")
-    require(release_tag in ("v1.0.0", "v1.0.1"), "unsupported release_tag")
+    require(release_tag in ("v1.0.0", "v1.0.1", "v1.0.2", "v1.0.3"), "unsupported release_tag")
     rel_ver = release_tag.lstrip("v")
     values = take(result, ("denominators", "outcome_branch", "promotion_passed", "jev_promoted",
                            "promotion_gates", "winner_arm_name",
                            "trajectories", "real_heldout_summary", "fresh_null", "signed_errors_nm"))
     fields = ("noise_pass", "tip_pass", "double_tip_auroc", "closed_loop_mean_nrmse", "trajectory_cell_str")
     details = {a: {k: arm.get(k) for k in fields} for a, arm in result["arms"].items()}
+    table_ver = "1.0.1" if rel_ver in ("1.0.1", "1.0.2", "1.0.3") else "1.0.0"
     values.update(schema_version=1, challenge_id="1.12", release_tag=release_tag, primary_arm=A6,
                   verdict_sha256=VERDICT_SHA, arms_detail=details,
-                  public_table_rows=public_table(result["arms"], version=rel_ver))
+                  public_table_rows=public_table(result["arms"], version=table_ver))
+    if rel_ver in ("1.0.2", "1.0.3"):
+        values["public_tables"] = public_tables_v1_0_2(result, supplement)
     for k in ("closed_loop", "best_naive_baseline"):
         if k in summary:
             values[k] = result[k]
     require(values.keys() <= summary.keys(), "missing public fields "+str(sorted(values.keys()-summary.keys())))
     check(take(summary, values), values, "public")
-    columns = summary.get("table_columns")
-    require(type(columns) is list and len(columns) == 6, "public.table_columns length")
-    if rel_ver == "1.0.1":
-        check(columns, list(TABLE_COLUMNS_V1_0_1), "public.table_columns")
-        check(summary.get("table_footnote"), TABLE_FOOTNOTE_V1_0_1, "public.table_footnote")
+    if rel_ver in ("1.0.2", "1.0.3"):
+        check(summary.get("table_columns"), list(TABLE1_COLUMNS_V1_0_2), "public.table_columns")
+        check(summary.get("table_footnote"), TABLE1_FOOTNOTE_V1_0_2, "public.table_footnote")
     else:
-        check(columns[4], LOOP_HEADER, "public.table_columns[4]")
-    check_highlights(summary["kpis"], result, dev_kpi, version=rel_ver)
+        columns = summary.get("table_columns")
+        require(type(columns) is list and len(columns) == 6, "public.table_columns length")
+        if rel_ver == "1.0.1":
+            check(columns, list(TABLE_COLUMNS_V1_0_1), "public.table_columns")
+            check(summary.get("table_footnote"), TABLE_FOOTNOTE_V1_0_1, "public.table_footnote")
+        else:
+            check(columns[4], LOOP_HEADER, "public.table_columns[4]")
+    check_highlights(summary["kpis"], result, dev_kpi, version=table_ver)
     finding_digits(summary["key_findings"], result, supplement, legacy=version == 2)
     # Detect even compensating edits and arbitrary changes to nonsummarized
     # fields such as case order. The original full-row digest differs because

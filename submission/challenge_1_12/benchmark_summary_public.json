@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "challenge_id": "1.12",
-  "release_tag": "v1.0.1",
+  "release_tag": "v1.0.3",
   "outcome_branch": "MIXED_OUTCOME",
   "promotion_passed": false,
   "winner_arm_name": null,
@@ -30,16 +30,17 @@
     "real": 16,
     "real_prefixes": 96
   },
-  "headline_title": "What Trace and Retrace Agree On: A Noise- and Tip-Aware Quality Score for Silicon WaveMode AFM",
+  "headline_title": "What Trace and Retrace Agree On: Cross-Spectral Quality Grading and Evidence-Removal Auditing for Silicon WaveMode AFM",
   "table_columns": [
     "Method",
-    "Noise response",
-    "Tip-blunting response",
+    "Noise (med. ρ)",
+    "Blunting (med. ρ)",
     "Echo AUROC",
-    "Closed-loop wins (mean NRMSE, Δ)",
-    "Wear Brier, real / sim. (AUROC)"
+    "Mean NRMSE ↓",
+    "Paired Δ vs. RMS",
+    "Divergent"
   ],
-  "table_footnote": "Noise and tip-blunting columns report passes (Spearman ρ <= -0.90) across 16 unseen scans from two held-out probes, followed by median ρ. Baseline closed-loop wins count lower NRMSE than SiQual-Phys; a joint win requires SiQual-Phys to beat all four designated baselines (raw roughness, Laplacian sharpness, unaligned trace–retrace RMS, and PSD slope) on the same trial. Percentage deltas average within-trial differences relative to unaligned trace–retrace RMS. Dashes indicate image scores with no multi-scan wear output; language-model rows report validation results only.",
+  "table_footnote": "Noise and blunting columns report passes (Spearman ρ <= -0.90) on 16 held-out scans (8 Clara, 8 Diana) with median ρ; echo AUROC pools 256 pairs. Closed-loop mean NRMSE, mean within-trial paired Δ vs. unaligned trace–retrace RMS (+0.03% group ratio for SiQual-Phys), and divergent runs summarize 50 unseen simulated fixed-tip loops (8–45 nm, 12/50 double).",
   "public_table_rows": {
     "Raw roughness (Sq)": [
       "0/16 (1.000)",
@@ -132,20 +133,20 @@
       "tone": "warn"
     },
     {
-      "label": "Empty-Prompt Verifier Audit",
+      "label": "SiQual-Jev Empty-Prompt Audit",
       "value": "0/6 In Abstention Band",
-      "sub": "Full-calibration LLM answered 0.608–0.693, excluded; CPU 72.1 ms",
+      "sub": "Deployment LoRA answered 0.608–0.693, excluded; CPU 72.1 ms",
       "tone": "alert"
     }
   ],
   "key_findings": [
     "SiQual-Phys passed 16/16 held-out noise series (median ρ = -1.000) and 16/16 tip-blunting series (median ρ = -1.000) with 1.000 double-tip echo AUROC across unseen Clara and Diana probes.",
     "Across 50 unseen simulated surfaces, SiQual-Phys reached 0.8036 mean NRMSE with 0 divergent runs and 9/50 strict joint wins against the four designated baselines (+0.02% vs. unaligned trace–retrace RMS), avoiding the noise-driven divergence of raw roughness and Laplacian sharpness.",
-    "On paired wear histories, smooth physical gradient retention stayed invariant across probes, whereas boosted trees missed early Albert validation visits (pooled Brier 0.0139) and a fine-tuned 0.8B language verifier abstained on 0/6 empty-evidence prompts (all 6/6 answering 0.608–0.693 outside 0.45–0.55 on the full-calibration adapter), keeping the zero-weight CPU grader (72.1 ms median, 78.7 ms max)."
+    "On paired wear histories, smooth physical gradient retention stayed invariant across probes, whereas boosted trees missed early Albert validation visits (pooled Brier 0.0139) and SiQual-Jev (fine-tuned 0.8B language verifier) abstained on 0/6 empty-evidence prompts (all 6/6 answering 0.608–0.693 outside 0.45–0.55 on the deployment adapter), keeping the zero-weight CPU grader (72.1 ms median, 78.7 ms max)."
   ],
   "scope_and_limitations": [
     "Native WaveMode scans carry no independent quality or tip-wear labels; held-out probe tests measure deterministic responses to calibrated noise, tip-dilation, and double-tip perturbations.",
-    "Closed-loop feedback tuning evaluates 50 simulated silicon surfaces with sharp, fixed tips, where unaligned trace–retrace RMS matches SiQual-Phys in feedback NRMSE (within 0.04%) while failing tip-blunting and double-tip separation.",
+    "Closed-loop feedback tuning evaluates 50 simulated silicon surfaces with fixed tips (8–45 nm, 12/50 double), where unaligned trace–retrace RMS reaches comparable mean error to SiQual-Phys (within 0.04%) while failing held-out tip-blunting and double-tip perturbation tests.",
     "Coherent bandwidth and gradient proxies track relative tip sharpness rather than absolute tip radius (+19.99 nm blind single-tip overestimation), and deflection-equivalent Z scaling is not a validated absolute piezo calibration."
   ],
   "arms_detail": {
@@ -700,6 +701,213 @@
       "bias": 19.98812562803063,
       "mae": 19.98812562803063,
       "n": 38
+    }
+  },
+  "public_tables": {
+    "image_feedback": {
+      "columns": [
+        "Method",
+        "Noise (med. ρ)",
+        "Blunting (med. ρ)",
+        "Echo AUROC",
+        "Mean NRMSE ↓",
+        "Paired Δ vs. RMS",
+        "Divergent"
+      ],
+      "rows": {
+        "SiQual-Phys": [
+          "16/16 (-1.000)",
+          "16/16 (-1.000)",
+          "1.000",
+          "0.8036",
+          "+0.02%",
+          "0"
+        ],
+        "Unaligned trace–retrace RMS": [
+          "16/16 (-1.000)",
+          "0/16 (+1.000)",
+          "0.164",
+          "0.8033",
+          "+0.00%",
+          "0"
+        ],
+        "Haar wavelet correlation": [
+          "16/16 (-1.000)",
+          "0/16 (+1.000)",
+          "1.000",
+          "0.8261",
+          "+3.02%",
+          "0"
+        ],
+        "High-frequency PSD slope": [
+          "0/16 (+1.000)",
+          "0/16 (+0.600)",
+          "0.062",
+          "0.8718",
+          "+9.00%",
+          "0"
+        ],
+        "Laplacian sharpness": [
+          "0/16 (+1.000)",
+          "16/16 (-1.000)",
+          "0.301",
+          "2.0329",
+          "+157.14%",
+          "4"
+        ],
+        "Raw roughness (Sq)": [
+          "0/16 (+1.000)",
+          "16/16 (-1.000)",
+          "0.973",
+          "2.2027",
+          "+176.91%",
+          "4"
+        ]
+      },
+      "footnote": "Noise and blunting columns report passes (Spearman ρ <= -0.90) on 16 held-out scans (8 Clara, 8 Diana) with median ρ; echo AUROC pools 256 pairs. Closed-loop mean NRMSE, mean within-trial paired Δ vs. unaligned trace–retrace RMS (+0.03% group ratio for SiQual-Phys), and divergent runs summarize 50 unseen simulated fixed-tip loops (8–45 nm, 12/50 double)."
+    },
+    "wear_validation": {
+      "columns": [
+        "Wear verifier",
+        "Real LOPO Brier ↓",
+        "Sim. Brier ↓",
+        "AUROC (real / sim.)"
+      ],
+      "rows": {
+        "SiQual-Phys": [
+          "2.06e-17",
+          "1.96e-17",
+          "1.000 / 1.000"
+        ],
+        "Gradient-boosted trees": [
+          "0.0139",
+          "2.97e-18",
+          "1.000 / 1.000"
+        ],
+        "Logistic companion": [
+          "5.02e-19",
+          "7.25e-18",
+          "1.000 / 1.000"
+        ],
+        "SiQual-Jev (zero-shot cascade)": [
+          "0.240",
+          "0.250",
+          "0.426 / 0.303"
+        ],
+        "SiQual-Jev (LoRA cascade)": [
+          "2.99e-18",
+          "2.33e-18",
+          "1.000 / 1.000"
+        ]
+      }
+    },
+    "jev_controls": {
+      "columns": [
+        "Verifier / fold",
+        "Pure noise < 0.25 (max P)",
+        "Empty in [0.45, 0.55] (range)"
+      ],
+      "rows": {
+        "Zero-shot": [
+          "0/50 (0.706)",
+          "0/6 (0.608–0.622)"
+        ],
+        "LoRA, Albert held out": [
+          "50/50 (0.080)",
+          "0/6 (0.593–0.679)"
+        ],
+        "LoRA, Bob held out": [
+          "50/50 (0.095)",
+          "3/6 (0.500–0.693)"
+        ],
+        "LoRA, deployment": [
+          "50/50 (0.133)",
+          "0/6 (0.608–0.693)"
+        ]
+      },
+      "footnote": "Paired 10→40 nm vs. 10 nm histories (k = 2–4, 30 pm jitter) are strongly separable, so ~10⁻¹⁷–10⁻¹⁹ Brier sits at the numerical floor (not a practical ranking); boosted trees missed 2/24 Albert positives (48 prefixes, k = 2; 0.0139 pooled validation real Brier). SiQual-Jev LoRA hit ECE 5.75×10⁻¹⁰ (real) / 7.46×10⁻¹⁰ (sim.) and 0/144 real / 1/300 simulated order flips. Controls use raw order-averaged probabilities with unseen `[missing]` markers; folds share controls and are not pooled. Deployment failure (0/6) excluded both language verifiers from held-out probes and skipped the multimodal variant. Held-out wear (96 real / 300 sim., non-language models): SiQual-Phys 1.86×10⁻¹⁴ / 3.09×10⁻¹⁷, boosted trees 2.47×10⁻⁹ / 2.97×10⁻¹⁸, logistic 1.71×10⁻¹⁷ / 1.12×10⁻¹⁶ (all 1.000 AUROC)."
+    },
+    "wear_protected": {
+      "columns": [
+        "Held-out wear verifier",
+        "Clara+Diana Brier ↓ (n = 96)",
+        "Sim. Brier ↓ (n = 300)",
+        "AUROC (real / sim.)"
+      ],
+      "rows": {
+        "SiQual-Phys": [
+          "1.86e-14",
+          "3.09e-17",
+          "1.000 / 1.000"
+        ],
+        "Gradient-boosted trees": [
+          "2.47e-09",
+          "2.97e-18",
+          "1.000 / 1.000"
+        ],
+        "Logistic companion": [
+          "1.71e-17",
+          "1.12e-16",
+          "1.000 / 1.000"
+        ]
+      }
+    },
+    "jev_diagnostics": {
+      "columns": [
+        "Diagnostic metric",
+        "Real validation (n = 144)",
+        "Simulated validation (n = 300)"
+      ],
+      "rows": {
+        "Clear physics-gated prefixes (SiQual-Phys)": [
+          "6/144 (Brier 3.14e-17)",
+          "0/300 (none gated)"
+        ],
+        "Ambiguous prefixes routed to SiQual-Jev": [
+          "138/144 (Brier 1.75e-18)",
+          "300/300 (Brier 2.33e-18)"
+        ],
+        "Pooled calibrated cascade Brier": [
+          "2.99e-18",
+          "2.33e-18"
+        ],
+        "Standalone uncalibrated SiQual-Jev Brier": [
+          "3.69e-06",
+          "6.03e-04"
+        ],
+        "Albert LOPO fold Brier (n = 48)": [
+          "5.03e-18",
+          "–"
+        ],
+        "Bob LOPO fold Brier (n = 96)": [
+          "1.97e-18",
+          "–"
+        ],
+        "Equal-probe average Brier": [
+          "3.50e-18",
+          "– (single cohort)"
+        ],
+        "Expected calibration error (ECE)": [
+          "5.75e-10",
+          "7.46e-10"
+        ],
+        "Option-order prediction flips": [
+          "0/144",
+          "1/300"
+        ],
+        "Max option-swap symmetry error": [
+          "1.38e-16",
+          "1.38e-16"
+        ],
+        "Pure-noise control < 0.25 (shared deployment)": [
+          "50/50 (max 0.133)",
+          "Shared control"
+        ],
+        "Empty-prompt control [0.45, 0.55] (shared deployment)": [
+          "0/6 (0.608–0.693; excluded)",
+          "Shared control"
+        ]
+      }
     }
   }
 }

@@ -183,9 +183,11 @@ def test_mutated_observations_rejected(archives, change):
     (("promotion_passed",), 0),
     (("promotion_gates", "dev_null"), 1),
     (("winner_arm_name",), A6),
-    (("table_columns", 4), "Closed-Loop Wins /50 (Mean / Paired Δ)"),
+    (("table_columns", 4), "Mean NRMSE"),
     (("table_columns", 0), "Arm"),
     (("table_footnote",), "Altered footnote."),
+    (("public_tables", "wear_validation", "rows", "SiQual-Jev (LoRA cascade)", 0), "2.98e-18"),
+    (("public_tables", "jev_controls", "rows", "LoRA, deployment", 1), "6/6 (0.480–0.520)"),
     (("jev_promoted",), True),
     (("primary_arm",), A3),
     (("verdict_sha256",), "a"*64),
@@ -339,18 +341,19 @@ def test_deployment_platt_checks_synthetic():
         stats.calibrated(dict(raw=0., calibrated=0.), [1., 0.])
 
 
-def _parse_md_table(text: str):
+def _parse_md_table_by_first(text: str, first_col: str):
     import re
     headers = None
     rows = []
-    footnote = None
     in_table = False
     for raw in text.splitlines():
         line = raw.strip()
         if not in_table:
-            if line.startswith("|") and line.strip("|").split("|")[0].strip().strip("*`") == "Method":
-                headers = [s.strip().strip("*`") for s in line.strip("|").split("|")]
-                in_table = True
+            if line.startswith("|"):
+                cells = [s.strip().strip("*`") for s in line.strip("|").split("|")]
+                if cells and cells[0] == first_col:
+                    headers = cells
+                    in_table = True
             continue
         if line.startswith("|"):
             cells = [s.strip().strip("*`") for s in line.strip("|").split("|")]
@@ -358,22 +361,14 @@ def _parse_md_table(text: str):
                 continue
             rows.append(cells)
         else:
-            in_table = False
-            if line.startswith("*") and line.endswith("*") and "Noise and tip-blunting" in line:
-                footnote = line.strip("*").strip()
-    if footnote is None:
-        for raw in text.splitlines():
-            line = raw.strip()
-            if line.startswith("*") and line.endswith("*") and "Noise and tip-blunting" in line:
-                footnote = line.strip("*").strip()
-                break
-    return headers, rows, footnote
+            break
+    return headers, rows
 
 
-def _parse_html_table(text: str):
+def _parse_html_table_by_id(text: str, table_id: str):
     import html, re
-    m = re.search(r'<table\b[^>]*id=["\']arm-benchmark-table["\'][^>]*>(.*?)</table>', text, re.S | re.I)
-    assert m is not None
+    m = re.search(rf'<table\b[^>]*id=["\']{re.escape(table_id)}["\'][^>]*>(.*?)</table>', text, re.S | re.I)
+    assert m is not None, f"Missing HTML table {table_id}"
     headers, rows = [], []
     for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", m.group(1), re.S | re.I):
         ths = re.findall(r"<th\b[^>]*>(.*?)</th>", tr, re.S | re.I)
@@ -382,47 +377,68 @@ def _parse_html_table(text: str):
         tds = re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S | re.I)
         if tds:
             rows.append([" ".join(html.unescape(re.sub(r"<[^>]*>", "", c)).split()) for c in tds])
-    fn_m = re.search(r'<p\b[^>]*class=["\']tbl-footnote["\'][^>]*>(.*?)</p>', text, re.S | re.I)
-    assert fn_m is not None
-    footnote = " ".join(html.unescape(re.sub(r"<[^>]*>", "", fn_m.group(1))).split())
-    return headers, rows, footnote
+    return headers, rows
+
+
+def _parse_html_footnotes(text: str):
+    import html, re
+    return [
+        " ".join(html.unescape(re.sub(r"<[^>]*>", "", m.group(1))).split())
+        for m in re.finditer(r'<p\b[^>]*class=["\']tbl-footnote["\'][^>]*>(.*?)</p>', text, re.S | re.I)
+    ]
 
 
 def test_cross_surface_headers_rows_and_footnote_pinned(archives):
-    """Pin all 6 headers, 10 rows (50 cells), and exact footnote across README, report, and dashboard."""
+    """Pin all five v1.0.2 tables (243 data cells) and both footnotes across README, report, and dashboard."""
     summary = archives[1]
-    expected_headers = list(stats.TABLE_COLUMNS_V1_0_1)
-    expected_rows = [[label, *summary["public_table_rows"][label]] for label in stats.LABELS_V1_0_1]
-    expected_fn = stats.TABLE_FOOTNOTE_V1_0_1
+    tables = summary["public_tables"]
 
     is_standalone = (ROOT / "results").is_dir() and not stats.RECEIPT.exists()
     readme_p = (ROOT / "README.md") if is_standalone else (ROOT / "submission/challenge_1_12/README_public.md")
     dash_p = (ROOT / "docs/dashboard/index.html") if is_standalone else (ROOT / "submission/challenge_1_12/dashboard_public.html")
     paper_p = ROOT / "submission/challenge_1_12/summary_2page_public.md"
 
-    for path in (readme_p, paper_p):
-        txt = path.read_text(encoding="utf-8")
-        hdr, rows, fn = _parse_md_table(txt)
-        assert hdr == expected_headers, f"Header drift in {path.name}"
-        assert rows == expected_rows, f"Row drift in {path.name}"
-        assert fn == expected_fn, f"Footnote drift in {path.name}"
+    readme_txt = readme_p.read_text(encoding="utf-8")
+    paper_txt = paper_p.read_text(encoding="utf-8")
+    dash_txt = dash_p.read_text(encoding="utf-8")
 
-    d_hdr, d_rows, d_fn = _parse_html_table(dash_p.read_text(encoding="utf-8"))
-    assert d_hdr == expected_headers
-    assert d_rows == expected_rows
-    assert d_fn == expected_fn
+    specs = (
+        ("image_feedback", "Method", "arm-benchmark-table", True),
+        ("wear_validation", "Wear verifier", "wear-validation-table", True),
+        ("jev_controls", "Verifier / fold", "jev-controls-table", True),
+        ("wear_protected", "Held-out wear verifier", "wear-protected-table", False),
+        ("jev_diagnostics", "Diagnostic metric", "jev-diagnostics-table", False),
+    )
+    for tkey, first_col, html_id, in_pdf in specs:
+        exp_hdr = tables[tkey]["columns"]
+        exp_rows = [[k, *v] for k, v in tables[tkey]["rows"].items()]
+        r_hdr, r_rows = _parse_md_table_by_first(readme_txt, first_col)
+        assert r_hdr == exp_hdr and r_rows == exp_rows, f"README drift in {tkey}"
+        d_hdr, d_rows = _parse_html_table_by_id(dash_txt, html_id)
+        assert d_hdr == exp_hdr and d_rows == exp_rows, f"Dashboard drift in {tkey}"
+        if in_pdf:
+            p_hdr, p_rows = _parse_md_table_by_first(paper_txt, first_col)
+            assert p_hdr == exp_hdr and p_rows == exp_rows, f"Paper drift in {tkey}"
 
-    # Adversarial mutation checks: extra unrecognized row, single-cell, header, or footnote drift must be caught.
-    bad_dash = dash_p.read_text(encoding="utf-8").replace("<td>9/50 joint (0.8036, +0.02%)</td>",
-                                                        "<td>9/50 joint (0.8035, +0.02%)</td>", 1)
-    assert _parse_html_table(bad_dash)[1] != expected_rows
-    bad_hdr = readme_p.read_text(encoding="utf-8").replace("| Method |", "| Arm |", 1)
-    assert _parse_md_table(bad_hdr)[0] != expected_headers
-    bad_extra = readme_p.read_text(encoding="utf-8").replace(
-        "| Multimodal verifier | Not evaluated | Not evaluated | – | – | Skipped after empty-prompt failure |",
-        "| Multimodal verifier | Not evaluated | Not evaluated | – | – | Skipped after empty-prompt failure |\n| Extra model | – | – | – | – | – |",
+    dash_fns = _parse_html_footnotes(dash_txt)
+    for fn_key in ("image_feedback", "jev_controls"):
+        exp_fn = tables[fn_key]["footnote"]
+        assert exp_fn in " ".join(readme_txt.split()), f"README footnote drift in {fn_key}"
+        assert exp_fn in " ".join(paper_txt.split()), f"Paper footnote drift in {fn_key}"
+        assert exp_fn in dash_fns, f"Dashboard footnote drift in {fn_key}"
+
+    # Adversarial mutation checks: single-cell, 1e-18 string, header, extra-row, or footnote drift must fail.
+    bad_dash = dash_txt.replace("<td>0.8036</td>", "<td>0.8035</td>", 1)
+    assert _parse_html_table_by_id(bad_dash, "arm-benchmark-table")[1] != [[k, *v] for k, v in tables["image_feedback"]["rows"].items()]
+    bad_brier = dash_txt.replace("<td>2.99e-18</td>", "<td>2.98e-18</td>", 1)
+    assert _parse_html_table_by_id(bad_brier, "wear-validation-table")[1] != [[k, *v] for k, v in tables["wear_validation"]["rows"].items()]
+    bad_hdr = readme_txt.replace("| Method |", "| Arm |", 1)
+    assert _parse_md_table_by_first(bad_hdr, "Method")[0] != tables["image_feedback"]["columns"]
+    bad_extra = readme_txt.replace(
+        "| Raw roughness (Sq) | 0/16 (+1.000) | 16/16 (-1.000) | 0.973 | 2.2027 | +176.91% | 4 |",
+        "| Raw roughness (Sq) | 0/16 (+1.000) | 16/16 (-1.000) | 0.973 | 2.2027 | +176.91% | 4 |\n| Extra model | – | – | – | – | – | 0 |",
         1,
     )
-    assert _parse_md_table(bad_extra)[1] != expected_rows
-    bad_fn = dash_p.read_text(encoding="utf-8").replace("Baseline closed-loop wins", "Baseline loop wins", 1)
-    assert _parse_html_table(bad_fn)[2] != expected_fn
+    assert _parse_md_table_by_first(bad_extra, "Method")[1] != [[k, *v] for k, v in tables["image_feedback"]["rows"].items()]
+    bad_fn = dash_txt.replace("echo AUROC pools 256 pairs", "echo AUROC pools 128 pairs", 1)
+    assert tables["image_feedback"]["footnote"] not in _parse_html_footnotes(bad_fn)

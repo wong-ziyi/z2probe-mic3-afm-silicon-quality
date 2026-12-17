@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "challenge_id": "1.12",
-  "release_tag": "v1.0.3",
+  "release_tag": "v1.0.4",
   "outcome_branch": "MIXED_OUTCOME",
   "promotion_passed": false,
   "winner_arm_name": null,
@@ -146,7 +146,7 @@
   ],
   "scope_and_limitations": [
     "Native WaveMode scans carry no independent quality or tip-wear labels; held-out probe tests measure deterministic responses to calibrated noise, tip-dilation, and double-tip perturbations.",
-    "Closed-loop feedback tuning evaluates 50 simulated silicon surfaces with fixed tips (8–45 nm, 12/50 double), where unaligned trace–retrace RMS reaches comparable mean error to SiQual-Phys (within 0.04%) while failing held-out tip-blunting and double-tip perturbation tests.",
+    "Closed-loop feedback tuning evaluates 50 simulated silicon surfaces with fixed tips (8–45 nm, 12/50 double), where SiQual-Phys reaches comparable mean error to unaligned trace–retrace RMS (+0.02% paired / +0.03% group ratio) while unaligned RMS fails held-out tip-blunting and double-tip perturbation tests.",
     "Coherent bandwidth and gradient proxies track relative tip sharpness rather than absolute tip radius (+19.99 nm blind single-tip overestimation), and deflection-equivalent Z scaling is not a validated absolute piezo calibration."
   ],
   "arms_detail": {

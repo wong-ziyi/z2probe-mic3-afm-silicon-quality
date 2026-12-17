@@ -1146,25 +1146,25 @@ def check_public(per_case, summary, supplement=None):
     result = decision(protected(cases, cells), gates)
     require(len(result["promotion_gates"]) == 12, "promotion gate denominator")
     release_tag = summary.get("release_tag")
-    require(release_tag in ("v1.0.0", "v1.0.1", "v1.0.2", "v1.0.3"), "unsupported release_tag")
+    require(release_tag in ("v1.0.0", "v1.0.1", "v1.0.2", "v1.0.3", "v1.0.4"), "unsupported release_tag")
     rel_ver = release_tag.lstrip("v")
     values = take(result, ("denominators", "outcome_branch", "promotion_passed", "jev_promoted",
                            "promotion_gates", "winner_arm_name",
                            "trajectories", "real_heldout_summary", "fresh_null", "signed_errors_nm"))
     fields = ("noise_pass", "tip_pass", "double_tip_auroc", "closed_loop_mean_nrmse", "trajectory_cell_str")
     details = {a: {k: arm.get(k) for k in fields} for a, arm in result["arms"].items()}
-    table_ver = "1.0.1" if rel_ver in ("1.0.1", "1.0.2", "1.0.3") else "1.0.0"
+    table_ver = "1.0.1" if rel_ver in ("1.0.1", "1.0.2", "1.0.3", "1.0.4") else "1.0.0"
     values.update(schema_version=1, challenge_id="1.12", release_tag=release_tag, primary_arm=A6,
                   verdict_sha256=VERDICT_SHA, arms_detail=details,
                   public_table_rows=public_table(result["arms"], version=table_ver))
-    if rel_ver in ("1.0.2", "1.0.3"):
+    if rel_ver in ("1.0.2", "1.0.3", "1.0.4"):
         values["public_tables"] = public_tables_v1_0_2(result, supplement)
     for k in ("closed_loop", "best_naive_baseline"):
         if k in summary:
             values[k] = result[k]
     require(values.keys() <= summary.keys(), "missing public fields "+str(sorted(values.keys()-summary.keys())))
     check(take(summary, values), values, "public")
-    if rel_ver in ("1.0.2", "1.0.3"):
+    if rel_ver in ("1.0.2", "1.0.3", "1.0.4"):
         check(summary.get("table_columns"), list(TABLE1_COLUMNS_V1_0_2), "public.table_columns")
         check(summary.get("table_footnote"), TABLE1_FOOTNOTE_V1_0_2, "public.table_footnote")
     else:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "z2probe-afm-silicon-quality"
-version = "1.0.3"
+version = "1.0.4"
 description = "Lag-aligned trace-retrace cross-spectral coherence, sensitivity-normalized WaveMode telemetry attribution, smooth-silicon tip diagnostics, closed-loop stability validation, and empty-prompt verifier auditing for Nanosurf Silicon AFM (MLM3 Challenge 1.12)."
 readme = "README.md"
 requires-python = ">=3.10"

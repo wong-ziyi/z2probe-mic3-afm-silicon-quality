@@ -84,9 +84,12 @@
   .card h2 { margin: 0 0 10px 0; font-size: 17.5px; color: var(--navy); border-bottom: 2px solid #E2E8F0; padding-bottom: 6px; }
   .card h3 { margin: 14px 0 8px 0; font-size: 14.5px; color: var(--navy); }
   .fig-stack { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  .media-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #FFFFFF; min-width: 0; }
-  .media-box img { width: 100%; height: auto; border-radius: 4px; display: block; }
+  .gif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+  .media-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #FFFFFF; min-width: 0; max-width: 100%; }
+  .media-box img { width: 100%; max-width: 100%; height: auto; border-radius: 4px; display: block; background: #F8FAFC; }
   .media-cap { font-size: 12.6px; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
+  .media-cap a { color: var(--blue); text-decoration: none; }
+  .media-cap a:hover { text-decoration: underline; }
   .fold-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
   .fold-btn {
     border: 1px solid var(--border); background: #F1F5F9; color: var(--navy);
@@ -145,10 +148,11 @@
   }
   @media (max-width: 640px) {
     header h1 { font-size: 18.5px; }
+    nav.tabs { position: static; }
     .wrap { padding: 0 12px; }
     .card { padding: 14px; }
     .tab-btn { flex: 1 1 46%; text-align: center; font-size: 12px; padding: 7px 8px; }
-    .kpi-grid, .calc-grid, .split-tables { grid-template-columns: 1fr; }
+    .gif-grid, .kpi-grid, .calc-grid, .split-tables { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -158,7 +162,7 @@
     <div class="badge-row">
       <span class="badge">Machine Learning for Microscopy Hackathon 3 (MLM3)</span>
       <span class="badge">Challenge 1.12 · Silicon WaveMode AFM</span>
-      <span class="badge">Self-Contained Offline Portal · v1.0.5</span>
+      <span class="badge">Interactive Reviewer Portal · v1.0.5</span>
     </div>
     <h1>What Trace and Retrace Agree On: Cross-Spectral Quality Grading and Evidence-Removal Auditing for Silicon WaveMode AFM</h1>
     <p class="sub-meta"><strong>Team Z² Probe</strong> · <strong>Kun Zhao</strong> (Team Leader), <strong>Ziyi Wang</strong> · Okayama University, Japan</p>
@@ -361,6 +365,29 @@
 
   <section id="tab-mechanisms" class="panel">
     <div class="card">
+      <h2>Animated Mechanism Walkthroughs (Auto-Playing MIT GIFs)</h2>
+      <p class="note">Four pure-MIT animations hosted directly in this repository (<code>docs/assets/</code>, automatic local fallback when opened offline). Each walkthrough appears once here to visualize WaveMode grading, coherence vs. noise, tip-blunting/closed-loop behavior, and the empty-prompt verifier audit.</p>
+      <div class="gif-grid">
+        <div class="media-box">
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/hero_wavemode_siqual.gif" data-fname="hero_wavemode_siqual.gif" onerror="gifFallback(this)" alt="1. WaveMode 4-State Grading animated walkthrough" />
+          <div class="media-cap"><strong>1. WaveMode 4-State Grading:</strong> Line-by-line WaveMode raster contrasting sharp silicon, +240 pm noise, 58 nm settling Z-drift (zero false alarms), and a dual-pass double-tip echo. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/hero_wavemode_siqual.gif"><code>docs/assets/hero_wavemode_siqual.gif</code></a></div>
+        </div>
+        <div class="media-box">
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/noise_vs_detail_coherence.gif" data-fname="noise_vs_detail_coherence.gif" onerror="gifFallback(this)" alt="2. Coherence vs. Broadband Noise animated walkthrough" />
+          <div class="media-cap"><strong>2. Coherence vs. Broadband Noise:</strong> Radial cross-spectral coherence C_FB(q) and 1/7 FRC cutoff as injected per-pass noise sweeps from 0 to 300 pm while naive roughness and Laplacian climb. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/noise_vs_detail_coherence.gif"><code>docs/assets/noise_vs_detail_coherence.gif</code></a></div>
+        </div>
+        <div class="media-box">
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/tip_degradation_and_closed_loop.gif" data-fname="tip_degradation_and_closed_loop.gif" onerror="gifFallback(this)" alt="3. Tip Blunting, Double-Tip &amp; Closed-Loop Tuning animated walkthrough" />
+          <div class="media-cap"><strong>3. Tip Blunting, Double-Tip &amp; Closed-Loop Tuning:</strong> Spherical tip dilation (10 to 40 nm), dual-pass 2D cepstrum ghost localization, and a 16-step Nelder-Mead tuning trajectory without noise-driven divergence. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/tip_degradation_and_closed_loop.gif"><code>docs/assets/tip_degradation_and_closed_loop.gif</code></a></div>
+        </div>
+        <div class="media-box">
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/phys_gbdt_jev_and_replay.gif" data-fname="phys_gbdt_jev_and_replay.gif" onerror="gifFallback(this)" alt="4. Physics vs. Boosted Trees &amp; Empty-Prompt Audit animated walkthrough" />
+          <div class="media-cap"><strong>4. Physics vs. Boosted Trees &amp; Empty-Prompt Audit:</strong> Step-by-step comparison across validation wear accuracy, 50 pure-noise controls, and the 6 empty-prompt [missing] checks that excluded SiQual-Jev. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/phys_gbdt_jev_and_replay.gif"><code>docs/assets/phys_gbdt_jev_and_replay.gif</code></a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="code-head">
         <h2 style="margin:0; border:none; padding:0;">Illustrative Sensitivity Explorer</h2>
         <button type="button" class="reset-btn" onclick="resetExplorer()">Reset Defaults</button>
@@ -403,38 +430,6 @@
         </div>
       </div>
     </div>
-
-    <div class="card">
-      <h2>Supplementary Animated Walkthroughs (Repository Assets)</h2>
-      <p class="note">To keep this portal distraction-free and avoid duplicating static figures, the four optional MIT animated GIF walkthroughs live in the repository under <code>docs/assets/</code> rather than auto-looping inline.</p>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Repository File</th><th>Mechanism Shown</th><th>Summary</th></tr></thead>
-          <tbody>
-        <tr>
-          <td><a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/v1.0.5/docs/assets/hero_wavemode_siqual.gif"><code>docs/assets/hero_wavemode_siqual.gif</code></a></td>
-          <td>WaveMode 4-State Grading</td>
-          <td>Clean sharp silicon, +220 pm noise, 58 nm settling Z-drift, and dual-pass double-tip echo.</td>
-        </tr>
-        <tr>
-          <td><a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/v1.0.5/docs/assets/noise_vs_detail_coherence.gif"><code>docs/assets/noise_vs_detail_coherence.gif</code></a></td>
-          <td>Coherence vs. Broadband Noise</td>
-          <td>Radial cross-spectral coherence and 1/7 FRC cutoff as injected noise increases from 0 to 300 pm.</td>
-        </tr>
-        <tr>
-          <td><a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/v1.0.5/docs/assets/tip_degradation_and_closed_loop.gif"><code>docs/assets/tip_degradation_and_closed_loop.gif</code></a></td>
-          <td>Closed-Loop Tuning Trajectory</td>
-          <td>16-step Nelder–Mead PI parameter search showing convergence without noise-driven divergence.</td>
-        </tr>
-        <tr>
-          <td><a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/v1.0.5/docs/assets/phys_gbdt_jev_and_replay.gif"><code>docs/assets/phys_gbdt_jev_and_replay.gif</code></a></td>
-          <td>Model Comparison &amp; CPU Replay</td>
-          <td>Summary animation contrasting physics grading, boosted trees, and the excluded 0.8B verifier.</td>
-        </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
   </section>
 
   <section id="tab-reproduce" class="panel">
@@ -444,7 +439,7 @@
         <button type="button" class="copy-btn" onclick="copyQuickStart(this)">Copy Commands</button>
       </div>
       <p class="note">Reference environment: <strong>Linux / macOS, Python 3.10–3.13</strong> (CI tested on Ubuntu Python 3.12; Windows users run inside <strong>WSL2</strong> because POSIX subprocess isolation and <code>fetch_artifacts.py</code> require POSIX). Install inside a virtual environment rather than <code>pip install --user</code>, and pass plain non-symlinked paths to <code>--input</code> and <code>--out</code>.</p>
-      <pre id="quick-start-cmd">git clone --branch v1.0.5 --depth 1 https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality.git
+      <pre id="quick-start-cmd">git clone --depth 1 https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality.git
 cd z2probe-mic3-afm-silicon-quality
 python3.12 -m venv .venv &amp;&amp; source .venv/bin/activate
 python -m pip install -e &quot;.[test]&quot;   # or: pip install -r requirements.txt
@@ -496,6 +491,22 @@ function showTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
+  const nav = document.querySelector('nav.tabs');
+  if (nav && nav.getBoundingClientRect().top < 0) {
+    nav.scrollIntoView({ block: 'start' });
+  }
+}
+function gifFallback(img) {
+  const fname = img.dataset.fname || '';
+  if (!fname) { img.onerror = null; return; }
+  const step = parseInt(img.dataset.fbStep || '0', 10);
+  const candidates = ['../assets/' + fname, '../../docs/assets/' + fname, 'gifs/' + fname];
+  if (step < candidates.length) {
+    img.dataset.fbStep = String(step + 1);
+    img.src = candidates[step];
+  } else {
+    img.onerror = null;
+  }
 }
 function showFold(key, btn) {
   const d = FOLD_DATA[key];

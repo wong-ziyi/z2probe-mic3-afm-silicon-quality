@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "name": "siqual_jev_lora_albert",
+      "description": "Excluded Qwen/Qwen3.5-0.8B LoRA adapter (Albert validation fold) archived for negative-result reproducibility.",
+      "tier": "train",
+      "source_type": "huggingface",
+      "repo_id": "W751747834/z2probe-mic3-afm-silicon-quality-weights",
+      "repo_type": "model",
+      "filename": "Albert.safetensors",
+      "revision": "4ba84c97c57e8093454e8438cd0bddc1c3eb5473",
+      "local_path": "ablation_lora/Albert.safetensors",
+      "sha256": "39c9409662b8eda5445f12bdd626df7c704b5cd0619296f015921f66aff9799c",
+      "size_bytes": 43343800,
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "siqual_jev_lora_bob",
+      "description": "Excluded Qwen/Qwen3.5-0.8B LoRA adapter (Bob validation fold) archived for negative-result reproducibility.",
+      "tier": "train",
+      "source_type": "huggingface",
+      "repo_id": "W751747834/z2probe-mic3-afm-silicon-quality-weights",
+      "repo_type": "model",
+      "filename": "Bob.safetensors",
+      "revision": "4ba84c97c57e8093454e8438cd0bddc1c3eb5473",
+      "local_path": "ablation_lora/Bob.safetensors",
+      "sha256": "013295f99f84246d30c766a1c6511499f981dff759e71d84a42f404d84477129",
+      "size_bytes": 43343800,
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "siqual_jev_lora_deployment",
+      "description": "Excluded Qwen/Qwen3.5-0.8B LoRA adapter (deployment fold) reproducing 0/6 empty-prompt abstention (0.608-0.693).",
+      "tier": "train",
+      "source_type": "huggingface",
+      "repo_id": "W751747834/z2probe-mic3-afm-silicon-quality-weights",
+      "repo_type": "model",
+      "filename": "deployment.safetensors",
+      "revision": "4ba84c97c57e8093454e8438cd0bddc1c3eb5473",
+      "local_path": "ablation_lora/deployment.safetensors",
+      "sha256": "5a78738e8b335c6173c249720b83c02df1440a00af20ca6f836e5f4f36e7948a",
+      "size_bytes": 43343800,
+      "license": "Apache-2.0"
+    }
+  ]
+}

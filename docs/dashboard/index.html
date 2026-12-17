@@ -167,7 +167,7 @@
     <h1>What Trace and Retrace Agree On: Cross-Spectral Quality Grading and Evidence-Removal Auditing for Silicon WaveMode AFM</h1>
     <p class="sub-meta"><strong>Team Z² Probe</strong> · <strong>Kun Zhao</strong> (Team Leader), <strong>Ziyi Wang</strong> · Okayama University, Japan</p>
     <div class="link-strip">
-      <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/tree/v1.0.5">Code Repository (MIT · v1.0.5)</a>
+      <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/tree/v1.0.5">Code Repository (v1.0.5)</a>
       <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/v1.0.5/submission/challenge_1_12/summary_2page_public.pdf">2-Page Report (PDF)</a>
       <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/releases/tag/v1.0.5">2-Minute Video &amp; Release Assets</a>
       <a href="https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights">Archived SiQual-Jev Weights (HF)</a>
@@ -365,24 +365,24 @@
 
   <section id="tab-mechanisms" class="panel">
     <div class="card">
-      <h2>Animated Mechanism Walkthroughs (Auto-Playing MIT GIFs)</h2>
-      <p class="note">Four pure-MIT animations hosted directly in this repository (<code>docs/assets/</code>, automatic local fallback when opened offline). Each walkthrough appears once here to visualize WaveMode grading, coherence vs. noise, tip-blunting/closed-loop behavior, and the empty-prompt verifier audit.</p>
+      <h2>Animated Mechanism Walkthroughs</h2>
+      <p class="note">Visual walkthroughs of WaveMode quality grading, cross-spectral coherence under readout noise, tip-blunting and closed-loop tuning, and the empty-prompt verifier audit.</p>
       <div class="gif-grid">
         <div class="media-box">
-          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/hero_wavemode_siqual.gif" data-fname="hero_wavemode_siqual.gif" onerror="gifFallback(this)" alt="1. WaveMode 4-State Grading animated walkthrough" />
-          <div class="media-cap"><strong>1. WaveMode 4-State Grading:</strong> Line-by-line WaveMode raster contrasting sharp silicon, +240 pm noise, 58 nm settling Z-drift (zero false alarms), and a dual-pass double-tip echo. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/hero_wavemode_siqual.gif"><code>docs/assets/hero_wavemode_siqual.gif</code></a></div>
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/hero_wavemode_siqual.gif" data-fname="hero_wavemode_siqual.gif" onerror="gifFallback(this)" alt="1. WaveMode 4-State Grading walkthrough" />
+          <div class="media-cap"><strong>1. WaveMode 4-State Grading:</strong> Line-by-line WaveMode raster contrasting sharp silicon, +240 pm noise, 58 nm settling Z-drift (zero false alarms), and a dual-pass double-tip echo.</div>
         </div>
         <div class="media-box">
-          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/noise_vs_detail_coherence.gif" data-fname="noise_vs_detail_coherence.gif" onerror="gifFallback(this)" alt="2. Coherence vs. Broadband Noise animated walkthrough" />
-          <div class="media-cap"><strong>2. Coherence vs. Broadband Noise:</strong> Radial cross-spectral coherence C_FB(q) and 1/7 FRC cutoff as injected per-pass noise sweeps from 0 to 300 pm while naive roughness and Laplacian climb. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/noise_vs_detail_coherence.gif"><code>docs/assets/noise_vs_detail_coherence.gif</code></a></div>
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/noise_vs_detail_coherence.gif" data-fname="noise_vs_detail_coherence.gif" onerror="gifFallback(this)" alt="2. Coherence vs. Broadband Noise walkthrough" />
+          <div class="media-cap"><strong>2. Coherence vs. Broadband Noise:</strong> Radial cross-spectral coherence C<sub>FB</sub>(q) and 1/7 FRC cutoff as injected per-pass noise sweeps from 0 to 300 pm while naive roughness and Laplacian climb.</div>
         </div>
         <div class="media-box">
-          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/tip_degradation_and_closed_loop.gif" data-fname="tip_degradation_and_closed_loop.gif" onerror="gifFallback(this)" alt="3. Tip Blunting, Double-Tip &amp; Closed-Loop Tuning animated walkthrough" />
-          <div class="media-cap"><strong>3. Tip Blunting, Double-Tip &amp; Closed-Loop Tuning:</strong> Spherical tip dilation (10 to 40 nm), dual-pass 2D cepstrum ghost localization, and a 16-step Nelder-Mead tuning trajectory without noise-driven divergence. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/tip_degradation_and_closed_loop.gif"><code>docs/assets/tip_degradation_and_closed_loop.gif</code></a></div>
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/tip_degradation_and_closed_loop.gif" data-fname="tip_degradation_and_closed_loop.gif" onerror="gifFallback(this)" alt="3. Tip Blunting, Double-Tip &amp; Closed-Loop Tuning walkthrough" />
+          <div class="media-cap"><strong>3. Tip Blunting, Double-Tip &amp; Closed-Loop Tuning:</strong> Spherical tip dilation (10 to 40 nm), dual-pass 2D cepstrum ghost localization, and a 16-step Nelder–Mead tuning trajectory without noise-driven divergence.</div>
         </div>
         <div class="media-box">
-          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/phys_gbdt_jev_and_replay.gif" data-fname="phys_gbdt_jev_and_replay.gif" onerror="gifFallback(this)" alt="4. Physics vs. Boosted Trees &amp; Empty-Prompt Audit animated walkthrough" />
-          <div class="media-cap"><strong>4. Physics vs. Boosted Trees &amp; Empty-Prompt Audit:</strong> Step-by-step comparison across validation wear accuracy, 50 pure-noise controls, and the 6 empty-prompt [missing] checks that excluded SiQual-Jev. <a href="https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/blob/main/docs/assets/phys_gbdt_jev_and_replay.gif"><code>docs/assets/phys_gbdt_jev_and_replay.gif</code></a></div>
+          <img src="https://raw.githubusercontent.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/main/docs/assets/phys_gbdt_jev_and_replay.gif" data-fname="phys_gbdt_jev_and_replay.gif" onerror="gifFallback(this)" alt="4. Physics vs. Boosted Trees &amp; Empty-Prompt Audit walkthrough" />
+          <div class="media-cap"><strong>4. Physics vs. Boosted Trees &amp; Empty-Prompt Audit:</strong> Step-by-step comparison across validation wear accuracy, 50 pure-noise controls, and the 6 empty-prompt [missing] checks that excluded SiQual-Jev.</div>
         </div>
       </div>
     </div>
@@ -480,7 +480,7 @@ action = result[&quot;recommended_action&quot;]       # accept | retune_pid | re
 
 <footer>
   <div class="wrap">
-    MIT License (Code &amp; Simulator) · Permissive Scientific Python Stack (<code>numpy</code>, <code>scipy</code>, <code>matplotlib</code>, <code>h5py</code>, <code>jsonschema</code>) · Excluded SiQual-Jev LoRA Archive on Hugging Face (Apache-2.0) · Release v1.0.5.
+    MIT License · Python Stack (<code>numpy</code>, <code>scipy</code>, <code>matplotlib</code>, <code>h5py</code>, <code>jsonschema</code>) · Archived SiQual-Jev LoRA Weights on Hugging Face (Apache-2.0) · Release v1.0.5.
   </div>
 </footer>
 

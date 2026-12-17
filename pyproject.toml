@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "z2probe-afm-silicon-quality"
-version = "1.0.4"
+version = "1.0.5"
 description = "Lag-aligned trace-retrace cross-spectral coherence, sensitivity-normalized WaveMode telemetry attribution, smooth-silicon tip diagnostics, closed-loop stability validation, and empty-prompt verifier auditing for Nanosurf Silicon AFM (MLM3 Challenge 1.12)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3"]
 keywords = ["microscopy", "atomic-force-microscopy", "wavemode-afm", "silicon-metrology", "image-quality-assessment", "tip-degradation", "closed-loop-control", "scientific-computing"]
-dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.8", "h5py>=3.10", "scikit-learn>=1.5", "jsonschema>=4.0"]
+dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.8", "h5py>=3.10", "jsonschema>=4.0"]
 
 [project.optional-dependencies]
 test = ["pytest"]

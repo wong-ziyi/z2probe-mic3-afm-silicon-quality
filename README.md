@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml)
-[![Release v1.0.4](https://img.shields.io/badge/release-v1.0.4-0b2545)](pyproject.toml)
+[![Release v1.0.5](https://img.shields.io/badge/release-v1.0.5-0b2545)](pyproject.toml)
 [![SiQual-Jev Weights: Hugging Face](https://img.shields.io/badge/Hugging%20Face-SiQual--Jev%20LoRA%20Archive-FFD21E)](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights)
 
 **Team Z² Probe** · **Kun Zhao** *(Team Leader)*, **Ziyi Wang**  
@@ -11,7 +11,7 @@
 
 - **Online dashboard:** [https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/](https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/)
 - **2-page report (PDF):** [`submission/challenge_1_12/summary_2page_public.pdf`](submission/challenge_1_12/summary_2page_public.pdf)
-- **2-minute video walkthrough:** [GitHub Release `v1.0.4`](https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/releases/tag/v1.0.4)
+- **2-minute video walkthrough:** [GitHub Release `v1.0.5`](https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/releases/tag/v1.0.5)
 - **Archived `SiQual-Jev` LoRA weights (optional):** [Hugging Face `W751747834/z2probe-mic3-afm-silicon-quality-weights`](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights) *(Apache-2.0; not required to run `SiQual-Phys`)*
 
 ---
@@ -48,8 +48,24 @@ Running `make replay` (offline CPU, `< 15 s`) grades the same 256×256 silicon s
 *Note: `Unaligned −RMS reward` is the negated pass-to-pass RMS optimization objective (`−RMS`, higher is better); physical RMS decreases as a blunt or doubled tip smooths both passes, causing the negated RMS reward to rise (+15% / +12%).*
 
 **Explicit operating scale & tip-degradation rules:**
-- **Operational action thresholds (`src/mic_agent/siqual_1_12.py`):** Quality score (`quality_score` = `opt_reward`) lies in `[0, 1]` (higher is better). `replace_tip` fires when dual-pass cepstral `echo_z >= 6.0` (`degraded_double_tip`) or non-noisy curvature proxy `radius_nm > 50 nm` (`degraded_blunt`), supplemented across repeated visits by relative coherent bandwidth ($q_{\text{FRC}}$) and slow-axis gradient retention; `recheck_drift` when slow-axis settling `drift_nm > 30 nm` (advisory only, 0 false quality flags on sharp silicon); `retune_pid` when per-pass `noise_nm > 0.11 nm` or coherent fraction `eta_coh < 0.35`; `slow_scan` when fast-axis lag `|lag_px| > 4 px`; otherwise `accept`.
+- **Operational action thresholds (`src/mic_agent/siqual_1_12.py`):** Quality score (`quality_score` = `opt_reward`) lies in `[0, 1]` (higher is better). `replace_tip` fires when dual-pass cepstral `echo_z >= 6.0` (`degraded_double_tip`) or non-noisy curvature proxy `radius_nm > 50 nm` (`degraded_blunt`); `recheck_drift` when slow-axis settling `drift_nm > 30 nm` (advisory only, 0 false quality flags on sharp silicon); `retune_pid` when per-pass `noise_nm > 0.11 nm` or coherent fraction `eta_coh < 0.35`; `slow_scan` when fast-axis lag `|lag_px| > 4 px`; otherwise `accept`. In `--mode sequence`, repeated-visit comparisons attach a separate advisory `repeat` object (relative coherent bandwidth $q_{\text{FRC}}$ and slow-axis gradient retention) without overriding the single-scan `recommended_action` or `tip_status`.
 - **Benchmark evaluation bands (evaluation protocol, separate from `siqual_1_12.py`):** Pure-noise null images must score `< 0.15` (observed max `0.000755` across 50 unseen nulls); multi-scan histories with quality in `(0.25, 0.80)` define the ambiguity routing band for `SiQual-Jev`.
+
+Running `--mode replay` (or `--mode real` / `--mode sequence`) prints the aggregate JSON to stdout and writes three output files under `--out`: `results.json` (`siqual_scans/1`, per-scan scores, diagnostics, and actions), `summary.json` (`siqual_summary/1`, aggregate report), and `afm_quality_overview.png` (up to 8 scan bars and 4 FRC curves).
+
+Representative per-scan entry from `runs/replay/results.json` (excerpt):
+
+```json
+{
+  "case_id": "Double tip",
+  "quality_score": 0.752082,
+  "opt_reward": 0.752082,
+  "tip_status": "degraded_double_tip",
+  "recommended_action": "replace_tip",
+  "noisy": false,
+  "echo_z": 32.199844
+}
+```
 
 Key fields from `runs/replay/summary.json` (excerpt; full JSON also records `synthetic`, `repeat_matches`, `filename_mismatches`, and `units`):
 
@@ -167,35 +183,70 @@ Splitting the six stripped controls into the three **wear** prompts ($k$ = 2, 3,
 
 ---
 
-## Quick Start: Offline CPU Replay, Local `.nhf` Scans, and Statistical Verification
+## Quick Start: Installation, Offline CPU Replay, Local `.nhf`/`.npz` Scans & Nanosurf Hook
+
+**Supported environment:** Linux or macOS, **Python 3.10–3.13** (CI reference environment: Ubuntu, Python 3.12; Windows users should run inside **WSL2** because the isolated POSIX scorer subprocess and `scripts/fetch_artifacts.py` require POSIX primitives). Install inside a virtual environment (not `pip install --user`, which is hidden from isolated `python -I` worker processes), and pass plain non-symlinked paths to `--input` and `--out`.
 
 ```bash
-git clone https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality.git
+git clone --branch v1.0.5 --depth 1 https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality.git
 cd z2probe-mic3-afm-silicon-quality
-python -m venv .venv && source .venv/bin/activate
-make install
+python3.12 -m venv .venv && source .venv/bin/activate
 
-# Run offline synthetic WaveMode replay (< 15 s on CPU; no GPU or .nhf download needed)
-make replay
+# Install core package + pytest (choose any equivalent command; tested versions in constraints-py312.txt)
+python -m pip install -e ".[test]"
+# Equivalent convenience commands:
+#   python -m pip install -r requirements.txt
+#   python -m pip install -c constraints-py312.txt -e ".[test]"
+#   make install
 
-# Score local Nanosurf Studio .nhf or .npz files (10-channel WaveMode, 4.45e-16 parity with NSFopen v2.5.1)
+# 1. Offline synthetic WaveMode replay (< 15 s on CPU; no GPU or .nhf download needed)
+#    Writes runs/replay/{results.json, summary.json, afm_quality_overview.png}
+python scripts/evaluate_afm_quality.py --mode replay --out runs/replay   # or: make replay
+
+# 2. Score local Nanosurf Studio .nhf (v2, square pixels) or .npz files
+#    Pass --overwrite when re-running into an existing complete output directory
 python scripts/evaluate_afm_quality.py --mode real --input path/to/scans/ --out runs/real_qc
 
-# Evaluate past-only multi-scan sequences keyed by internal HDF5 spot metadata
-python scripts/evaluate_afm_quality.py --mode sequence --input path/to/scans/ --out runs/seq_qc
+# 3. Evaluate causal multi-scan sequences (pass explicit ordered files or one flat directory;
+#    use --prefix K to inspect only the first K visits without opening later files)
+python scripts/evaluate_afm_quality.py --mode sequence \
+  --input path/to/visit01.nhf path/to/visit02.nhf path/to/visit03.nhf \
+  --prefix 2 --out runs/seq_qc
 
-# Recompute all archived benchmark tables from per-case & validation scalars (1e-6 tolerance)
-make verify-stats
+# 4. Recompute all five archived benchmark tables from scalar JSON (1e-6 tolerance)
+python scripts/recompute_benchmark_stats_1_12.py   # or: make verify-stats
 
-# Stage the offline dashboard to runs/replay/dashboard.html (keeps docs/dashboard/index.html clean)
+# 5. Stage the published static reviewer dashboard to runs/replay/dashboard.html
+#    (copies docs/dashboard/index.html; does not regenerate plots from local --input scans)
 make dashboard
 
-# Run unit, isolation, CLI, and cross-surface table-pinning tests
-make test
+# 6. Run full unit, isolation, CLI, and cross-surface table-pinning test suite
+python -m pytest -q   # or: make test
 
-# Optional: inspect or download archived Hugging Face SiQual-Jev LoRA .safetensors checkpoints
-# (not needed for SiQual-Phys; standalone load_adapter.py lives on the Hugging Face repository)
+# 7. Optional: download & SHA-256 verify the 3 archived SiQual-Jev LoRA checkpoints (stdlib only;
+#    not needed for SiQual-Phys; loading weights requires HF load_adapter.py + separate PyTorch env)
 python scripts/fetch_artifacts.py --tier train --dry-run
+```
+
+### Local Input Formats (`.nhf` and `.npz`)
+
+- **Nanosurf `.nhf` (v2):** Flat directory (non-recursive, no mixed `.nhf`/`.npz` files) or explicit ordered file list; square pixels, metre topography (`Topography`), volt telemetry scaled by `deflection_sensitivity_m_per_v`; hard links, symlinks, external/virtual HDF5 links, and files `> 256 MB` are rejected fail-closed.
+- **NumPy `.npz` (`allow_pickle=False`):** Required keys `f` and `b` (matching 2D spatial-order trace/retrace arrays in nm, `32..2048` px/axis), positive scalars `pixel_nm` and `line_hz`; optional telemetry in nm / deflection-equivalent nm (`error`, `deflection`, `baseline`, `x`, `y`, `z`, 1D `wave`); `--mode sequence` also requires `session`, `item_name`, `scanner_offset_x_m`, and `scanner_offset_y_m`.
+
+### Live Nanosurf Scripting Callback (`src/mic_agent/siqual_nanosurf_hook.py`)
+
+The callback is pure Python/NumPy and does **not** import the proprietary `nanosurf` package (your Nanosurf Studio script owns the instrument connection and decides whether to act):
+
+```python
+from mic_agent.siqual_nanosurf_hook import evaluate_live_scan
+
+# Height arrays are in metres (unlike NPZ nm); retrace is in spatial order by default.
+# Pass deflection_sensitivity_nm_per_v in meta whenever optional voltage channels are supplied.
+result = evaluate_live_scan(
+    trace_m, retrace_m, None, None, None,
+    {"pixel_nm": 2.0, "line_hz": 2.0, "retrace_in_time_order": False},
+)
+print(result["quality_score"], result["opt_reward"], result["tip_status"], result["recommended_action"])
 ```
 
 Raw Nanosurf `.nhf` files are not redistributed in this repository. Download the official 40-scan dataset from the Google Drive archive linked in the MLM3 Challenge 1.12 instructions (`https://github.com/kaliningroup/MLM3_Challenges`) before running `--mode real`. All `make replay`, `make verify-stats`, and `make test` commands run offline on the built-in silicon WaveMode simulator (`SiQual-Sim`). Reusable base evaluation modules from our hackathon toolkit are documented in [`PORTING_NOTES.md`](PORTING_NOTES.md).
@@ -206,20 +257,20 @@ Raw Nanosurf `.nhf` files are not redistributed in this repository. Download the
 
 | Component | Source / Specification | License | Notes |
 | --- | --- | --- | --- |
-| **Project source code** | `src/mic_agent/`, `scripts/`, `tests/` | MIT | Clean-room `.nhf` HDF5 reader, `SiQual-Sim` WaveMode simulator, `SiQual-Phys` grader, `nanosurf` callback hook, and statistical verifiers |
-| **Core Python packages** | `pyproject.toml` (`numpy>=2.0`, `scipy>=1.13`, `matplotlib>=3.8`, `h5py>=3.10`, `scikit-learn>=1.5`, `jsonschema>=4.0`) | BSD / PSF / MIT | Installed via `make install`; permissive scientific Python stack only |
-| **Optional instrument hook** | `src/mic_agent/siqual_nanosurf_hook.py` (targets `nanosurf==2.0.7`) | MIT (hook) | Pure-Python callback hook compatible with Nanosurf Studio scripting loops |
+| **Project source code** | `src/mic_agent/`, `scripts/`, `tests/` | MIT | Clean-room `.nhf` HDF5 reader, `SiQual-Sim` WaveMode simulator, `SiQual-Phys` grader, array-only `nanosurf` hook, and statistical verifiers |
+| **Core Python packages** | `pyproject.toml` (`numpy>=2.0`, `scipy>=1.13`, `matplotlib>=3.8`, `h5py>=3.10`, `jsonschema>=4.0`) + `[test]` (`pytest`) | BSD / PSF / MIT | Installed via `pip install -e ".[test]"` or `pip install -r requirements.txt`; exact tested Python 3.12 versions pinned in `constraints-py312.txt` |
+| **Optional instrument hook** | `src/mic_agent/siqual_nanosurf_hook.py` (targets `nanosurf==2.0.7` scripts) | MIT (hook) | Array-only Python/NumPy callback; does not import `nanosurf` |
 | **Synthetic silicon simulator** | `SiQual-Sim` (`src/mic_agent/afm_1_12_twin.py`) | MIT | Deterministic self-affine silicon, tip dilation, double-tip echoes, discrete PI lag/ringing, noise, drift, and scars |
 | **Pre-acquired Nanosurf `.nhf` scans** | Official MLM3 Challenge 1.12 upstream archive (40 scans, 902.5 MB) | Upstream challenge archive | Never redistributed in Git; fetched upstream for local `--mode real` runs |
 | **Primary model weights** | None required | N/A | `SiQual-Phys` runs deterministically on CPU with no neural weights |
-| **Archived `SiQual-Jev` weights (optional)** | [Hugging Face `W751747834/z2probe-mic3-afm-silicon-quality-weights`](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights) (pinned commit `4ba84c97c57e8093454e8438cd0bddc1c3eb5473`) | Apache-2.0 | Three `Qwen/Qwen3.5-0.8B` LoRA `.safetensors` folds fetched via `scripts/fetch_artifacts.py --tier train`, plus PyTorch `load_adapter.py` hosted on Hugging Face; no binaries in Git |
-| **Hosted interactive dashboard** | `docs/dashboard/index.html` → [wong-ziyi.com/z2probe-mic3-afm-silicon-quality/](https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/) | MIT | Self-contained static HTML portal (no external scripts or CDNs; workflow chart, `make replay` scored examples, archived tables, `SiQual-Jev` fold audit, and 4 walkthroughs) |
+| **Archived `SiQual-Jev` weights (optional)** | [Hugging Face `W751747834/z2probe-mic3-afm-silicon-quality-weights`](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights) (pinned commit `4ba84c97c57e8093454e8438cd0bddc1c3eb5473`) | Apache-2.0 | `scripts/fetch_artifacts.py --tier train` downloads & SHA-256 verifies the 3 `.safetensors` adapters using stdlib only; loading with HF [`load_adapter.py`](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights/blob/4ba84c97c57e8093454e8438cd0bddc1c3eb5473/load_adapter.py) requires a separate Python 3.12 env matching HF [`requirements-reproduction.txt`](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights/blob/4ba84c97c57e8093454e8438cd0bddc1c3eb5473/requirements-reproduction.txt) (`torch==2.11.0`, `transformers==5.27.1`, `peft==0.22.0`, `accelerate==1.16.0`, `safetensors==0.8.0`) plus base model `Qwen/Qwen3.5-0.8B` |
+| **Hosted interactive dashboard** | `docs/dashboard/index.html` → [wong-ziyi.com/z2probe-mic3-afm-silicon-quality/](https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/) | MIT | Self-contained 5-tab static HTML portal (zero external scripts/CDNs, 5 unique inline PNGs with zero duplication or autoplay loops, interactive Fold Inspector, and analytical Sensitivity Explorer) |
 
 ---
 
 ## Scope, Prior Studies, and License
 
-**Scope:** Native `.nhf` files carry no independent quality or tip-wear labels, so held-out probe transfer tests calibrated responses to added noise, tip dilation, and double-tip echoes rather than certifying native wear. Closed-loop runs evaluate 50 bounded simulated surfaces with fixed tips (8–45 nm, 12/50 double; where `SiQual-Phys` sits +0.02% paired / +0.03% group ratio from unaligned RMS); dynamic degrading-tip loops and live hardware remain future work. Across 38 unseen single-tip simulated surfaces (12 additional surfaces had double tips), noise estimation reached −0.94 pm bias (0.95 pm MAE), whereas blind morphological tip-radius estimation overestimated by +19.99 nm on 38/38 surfaces (MAE = 19.99 nm), so wear relies on relative coherent bandwidth and gradient proxies. On the held-out wear benchmark, all three non-language models separate the synthetic 10→40 nm wear series at 1.000 AUROC (Brier values below 10⁻⁸ sit at the numerical floor). On the separate validation wear cohort, that same perturbation protocol exposed 2/24 Albert positives missed at k = 2 by boosted trees (48 prefixes; 0.0139 pooled validation Brier) and 0/6 deployment empty-prompt abstention (0.608–0.693; note unseen `[missing]` token vs. `"unavailable"` during training) in `SiQual-Jev`.
+**Scope:** Native `.nhf` files carry no independent quality, tip-wear, or contamination labels, so held-out probe transfer tests calibrated responses to added noise, tip dilation, and double-tip echoes rather than certifying native wear or a distinct physical contamination class (tip contamination may present as broadening or echoes, which the diagnostics flag operationally without distinguishing chemical cause). Closed-loop runs evaluate 50 bounded simulated surfaces with fixed tips (8–45 nm, 12/50 double; where `SiQual-Phys` sits +0.02% paired / +0.03% group ratio from unaligned RMS); dynamic degrading-tip loops and live hardware remain future work. Across 38 unseen single-tip simulated surfaces (12 additional surfaces had double tips), noise estimation reached −0.94 pm bias (0.95 pm MAE), whereas blind morphological tip-radius estimation overestimated by +19.99 nm on 38/38 surfaces (MAE = 19.99 nm), so wear relies on relative coherent bandwidth and gradient proxies. On the held-out wear benchmark, all three non-language models separate the synthetic 10→40 nm wear series at 1.000 AUROC (Brier values below 10⁻⁸ sit at the numerical floor). On the separate validation wear cohort, that same perturbation protocol exposed 2/24 Albert positives missed at k = 2 by boosted trees (48 prefixes; 0.0139 pooled validation Brier) and 0/6 deployment empty-prompt abstention (0.608–0.693; note unseen `[missing]` token vs. `"unavailable"` during training) in `SiQual-Jev`.
 
 **Comparison with Prior Studies:** Prior work established photothermal WaveMode dynamics (Gunstheimer et al. 2025), PSD reliability cutoffs (Jacobs et al. 2017), feedback error spectra (González Martínez et al. 2012), line-leveling bias (Nečas et al. 2020, 2024), blind tip reconstruction and wear limits (Villarrubia 1997; Jóźwiak et al. 2012; Vorselen et al. 2016; Wang et al. 2016), cross-spectral FRC and wavelet grading (Koho et al. 2019; Pruchnik et al. 2024; Steves & Xu 2024), autonomous AFM simulators (Liu et al. 2025; Millan-Solsona et al. 2026), and calibrated language-model verification (Li & Wagle 2026; Sifa et al. 2026). This repository integrates lag-registered WaveMode cross-spectral coherence, sensitivity-normalized telemetry attribution, smooth-silicon tip diagnostics, closed-loop stability validation, and empty-prompt verifier auditing inside one fast, open-source Python toolkit.
 

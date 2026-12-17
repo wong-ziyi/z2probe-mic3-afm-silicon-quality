@@ -227,6 +227,29 @@ def test_sequence_rejects_backward_date_transition_and_mixed_tz(app, tmp_path):
         app.evaluate("sequence", [p1, p2])
 
 
+def test_sequence_allows_distinct_probes_with_reversed_dates_in_directory(app, tmp_path):
+    """Multi-probe directory with shared probe UUID and earlier date on later alphabetical probe (Clara 11-14, Diana 11-12)."""
+    p_c1 = tmp_path/"Clara_A_1.nhf"
+    p_c2 = tmp_path/"Clara_A_2.nhf"
+    p_d1 = tmp_path/"Diana_A_1.nhf"
+    for p, ts in ((p_c1, "2025-11-14T10:00:00Z"), (p_c2, "2025-11-14T10:05:00Z"), (p_d1, "2025-11-12T09:00:00Z")):
+        _write_synthetic_nhf(p, ny=64, nx=64, item_name="A")
+        with h5py.File(p, "r+") as h:
+            h["group_0000"].attrs["created"] = ts
+    rows = app.evaluate("sequence", [tmp_path])
+    assert [r["case_id"] for r in rows] == ["Clara_A_1.nhf", "Clara_A_2.nhf", "Diana_A_1.nhf"]
+    assert [r["repeat"]["matched"] for r in rows] == [False, True, False]
+
+    # Non-pattern filenames (e.g. visit01.nhf, visit02.nhf) must still enforce chronological order
+    v1, v2 = tmp_path/"visit01.nhf", tmp_path/"visit02.nhf"
+    for p, ts in ((v1, "2025-11-14T10:00:00Z"), (v2, "2025-11-12T09:00:00Z")):
+        _write_synthetic_nhf(p, ny=64, nx=64, item_name="A")
+        with h5py.File(p, "r+") as h:
+            h["group_0000"].attrs["created"] = ts
+    with pytest.raises(ValueError, match="chronological order"):
+        app.evaluate("sequence", [v1, v2])
+
+
 def test_odd_rectangular_grid_and_duplicate_basenames_in_explicit_list(app, tmp_path):
     rng = np.random.default_rng(77)
     f = rng.normal(0., .15, (63, 65))

@@ -5,9 +5,9 @@ from mic_agent.log import read_log
 import importlib.util
 import pytest
 
-# The STEM twin needs the optional DTMicroscope stack (pip install -e ".[twins]" plus DTMicroscope, see README);
+# The STEM twin needs the optional DTMicroscope stack plus mic_agent.twins.dt_stem;
 # a core install (".[test]") skips these tests instead of failing them.
-_DTM_STACK = ('DTMicroscope', 'pyTEMlib', 'ase')
+_DTM_STACK = ('mic_agent.twins.dt_stem', 'DTMicroscope', 'pyTEMlib', 'ase')
 requires_dtm = pytest.mark.skipif(any(importlib.util.find_spec(m) is None for m in _DTM_STACK),
                                   reason='optional DTMicroscope STEM stack not installed')
 

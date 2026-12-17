@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "challenge_id": "1.12",
-  "release_tag": "v1.0.4",
+  "release_tag": "v1.0.5",
   "outcome_branch": "MIXED_OUTCOME",
   "promotion_passed": false,
   "winner_arm_name": null,

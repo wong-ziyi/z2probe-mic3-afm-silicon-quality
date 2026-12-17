@@ -19,12 +19,10 @@ verify-stats: results/benchmark_summary.json results/per_case_metrics.json resul
 	$(PYTHON) scripts/recompute_benchmark_stats_1_12.py
 
 dashboard:
-	mkdir -p runs/replay
-	$(PYTHON) -c "import shutil; shutil.copyfile('docs/dashboard/index.html', 'runs/replay/dashboard.html')"
+	$(PYTHON) -c "import pathlib, shutil; pathlib.Path('runs/replay').mkdir(parents=True, exist_ok=True); shutil.copyfile('docs/dashboard/index.html', 'runs/replay/dashboard.html')"
 
 fetch-ablation:
 	$(PYTHON) scripts/fetch_artifacts.py --tier train
 
 clean:
-	rm -rf build dist .pytest_cache src/*.egg-info
-	find src scripts tests -type d -name __pycache__ -prune -exec rm -rf {} +
+	$(PYTHON) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('build', 'dist', '.pytest_cache', *pathlib.Path('src').glob('*.egg-info'), *pathlib.Path('.').rglob('__pycache__'))]"

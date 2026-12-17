@@ -2,8 +2,8 @@
 
 - **Event:** Machine Learning for Microscopy Hackathon 3 (MLM3), Challenge 1.12 (*Data quality*)
 - **Team:** **Team Z² Probe** · **Kun Zhao** *(Team Leader)*, **Ziyi Wang** · *Okayama University, Japan*
-- **Runtime:** `118.3 s` (`243` spoken words + `5.0 s` YouTube end-screen outro, `1920 x 1080 @ 30 fps`, `-16 LUFS`, `27` contiguous burned-in `<= 2`-line captions)
-- **Public Links:** Code `https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/tree/v1.0.4` · Dashboard `https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/` · Release `https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/releases/tag/v1.0.4` · Archived `SiQual-Jev` Weights `https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights`
+- **Runtime:** `118.4 s` (`243` spoken words + `5.0 s` YouTube end-screen outro, `1920 x 1080 @ 30 fps`, `-16 LUFS`, `27` contiguous burned-in `<= 2`-line captions)
+- **Public Links:** Code `https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/tree/v1.0.5` · Dashboard `https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/` · Release `https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/releases/tag/v1.0.5` · Archived `SiQual-Jev` Weights `https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights`
 
 ---
 

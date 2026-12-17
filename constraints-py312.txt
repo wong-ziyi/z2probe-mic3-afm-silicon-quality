@@ -1,0 +1,8 @@
+# Tested reference dependency versions verified in clean Python 3.12.12 CI / venv.
+# Usage: python -m pip install -c constraints-py312.txt -e ".[test]"
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+h5py==3.16.0
+jsonschema==4.26.0
+pytest==9.2.0

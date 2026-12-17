@@ -245,7 +245,9 @@ def _nhf(path):
     session = repr(group) if stamp and m.spm_probe_uuid else ""
     offsets = (m.scanner_offset_x_m, m.scanner_offset_y_m) if offsets_present else None
     require(offsets is None or all(map(math.isfinite, offsets)), "bad scanner offsets")
-    clock_key = repr((str(path.parent.resolve()), m.spm_probe_uuid)) if m.spm_probe_uuid else str(path.parent.resolve())
+    probe_label, _, scan_idx = nhf.parse_filename_fields(path.name)
+    probe_key = probe_label.casefold() if (probe_label and scan_idx is not None) else ""
+    clock_key = repr((str(path.parent.resolve()), m.spm_probe_uuid, probe_key)) if m.spm_probe_uuid else repr((str(path.parent.resolve()), probe_key))
     return Scan(path.name, validate(d), session, m.true_item_name, offsets, stamp,
                 bool(m.filename_spot_mismatch), clock_key=clock_key)
 

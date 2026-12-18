@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)](pyproject.toml)
 [![Release v1.0.5](https://img.shields.io/badge/release-v1.0.5-0b2545)](pyproject.toml)
+[![2-Minute Video: YouTube](https://img.shields.io/badge/YouTube-2--Minute%20Video-FF0000)](https://youtu.be/UAt5W1RM3Co)
 [![SiQual-Jev Weights: Hugging Face](https://img.shields.io/badge/Hugging%20Face-SiQual--Jev%20LoRA%20Archive-FFD21E)](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights)
 
 **Team Z² Probe** · **Kun Zhao** *(Team Leader)*, **Ziyi Wang**  
@@ -11,7 +12,7 @@
 
 - **Online dashboard:** [https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/](https://www.wong-ziyi.com/z2probe-mic3-afm-silicon-quality/)
 - **2-page report (PDF):** [`submission/challenge_1_12/summary_2page_public.pdf`](submission/challenge_1_12/summary_2page_public.pdf)
-- **2-minute video walkthrough:** [GitHub Release `v1.0.5`](https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/releases/tag/v1.0.5)
+- **2-minute video walkthrough:** [YouTube (`https://youtu.be/UAt5W1RM3Co`)](https://youtu.be/UAt5W1RM3Co) *(release assets archive: [GitHub Release `v1.0.5`](https://github.com/wong-ziyi/z2probe-mic3-afm-silicon-quality/releases/tag/v1.0.5))*
 - **Archived `SiQual-Jev` LoRA weights (optional):** [Hugging Face `W751747834/z2probe-mic3-afm-silicon-quality-weights`](https://huggingface.co/W751747834/z2probe-mic3-afm-silicon-quality-weights) *(Apache-2.0; not required to run `SiQual-Phys`)*
 
 ---
